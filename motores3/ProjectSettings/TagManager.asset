@@ -11,6 +11,7 @@ TagManager:
   - Cube_Spawn_Point_1
   - Cube_Spawn_Point_2
   - Coin
+  - Star
   layers:
   - Default
   - TransparentFX
@@ -57,3 +58,4 @@ TagManager:
   - Light Layer 5
   - Light Layer 6
   - Light Layer 7
+  m_MigratedRenderPipelines: []

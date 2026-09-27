@@ -125,7 +125,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55fcea8a4058c4d1aa6ca8fea4168f51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pickup
-  particleEffectPrefab: {fileID: 0}
+  tipo: 1
+  particleEffectPrefab: {fileID: 8491014122937949844}
   rotationSpeed: 100
   bobbingAmount: 0.1
   bobbingSpeed: 1

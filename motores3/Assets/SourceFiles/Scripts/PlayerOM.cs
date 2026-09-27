@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 
 public static class PlayerOM
 {
@@ -9,6 +8,6 @@ public static class PlayerOM
     // Evento disparado quando um jogador coleta uma estrela (PlayerID, TotalEstrelas)
     public static Action<int, int> OnStarCountChanged;
 
-    // Evento disparado no fim do jogo
+    // Evento disparado no fim do jogo (Mensagem de Vitória)
     public static Action<string> OnGameOver;
 }

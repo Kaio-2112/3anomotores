@@ -29,19 +29,23 @@ public class CoinUIController : MonoBehaviour
             painelVencedor.SetActive(false);
         }
 
+        // Inicializa os textos zerados no início da partida
         AtualizarTextoEstrelas(1, 0);
         AtualizarTextoEstrelas(2, 0);
         AtualizarTextoMoedas(1, 0);
         AtualizarTextoMoedas(2, 0);
     }
 
-    private void OnEnable()
-    {
-        PlayerOM.OnStarCountChanged += OnStarCollected;
-        PlayerOM.OnCoinCountChanged += OnCoinCollected;
-        PlayerOM.OnGameOver += ExibirVencedor;
-    }
+   private void OnEnable()
+{
+    // ❌ ERRO COMUM: Se estivesse assim, pegar moeda chamava a lógica da estrela
+    // PlayerOM.OnCoinCountChanged += OnStarCollected;
 
+    // ✅ FORMA CORRETA:
+    PlayerOM.OnStarCountChanged += OnStarCollected;
+    PlayerOM.OnCoinCountChanged += OnCoinCollected;
+    PlayerOM.OnGameOver += ExibirVencedor;
+}
     private void OnDisable()
     {
         PlayerOM.OnStarCountChanged -= OnStarCollected;
@@ -49,28 +53,28 @@ public class CoinUIController : MonoBehaviour
         PlayerOM.OnGameOver -= ExibirVencedor;
     }
 
-    private void OnCoinCollected(int playerID, int totalMoedas)
+private void OnCoinCollected(int playerID, int totalMoedas)
+{
+    Debug.Log($"[UI-MOEDA] P{playerID} coletou moeda. Total: {totalMoedas}");
+    AtualizarTextoMoedas(playerID, totalMoedas);
+}
+
+private void OnStarCollected(int playerID, int totalEstrelas)
+{
+    if (_jogoFinalizado) return;
+
+    Debug.Log($"[UI-ESTRELA] P{playerID} coletou estrela. Atual: {totalEstrelas} | Meta: {estrelasParaVencer}");
+
+    AtualizarTextoEstrelas(playerID, totalEstrelas);
+
+    if (totalEstrelas >= estrelasParaVencer)
     {
-        AtualizarTextoMoedas(playerID, totalMoedas);
+        _jogoFinalizado = true;
+        string mensagemVitoria = $"JOGADOR {playerID} É O GRANDE VENCEDOR DO JOGO!";
+        Debug.LogWarning($"[UI-VITÓRIA] DISPARADA! Motivo: {totalEstrelas} >= {estrelasParaVencer}");
+        PlayerOM.OnGameOver?.Invoke(mensagemVitoria);
     }
-
-    private void OnStarCollected(int playerID, int totalEstrelas)
-    {
-        if (_jogoFinalizado) return;
-
-        AtualizarTextoEstrelas(playerID, totalEstrelas);
-
-        if (totalEstrelas >= estrelasParaVencer)
-        {
-            _jogoFinalizado = true;
-            string mensagemVitoria = $"JOGADOR {playerID} É O GRANDE VENCEDOR DO JOGO!";
-            
-            ExibirVencedor(mensagemVitoria);
-            PlayerOM.OnGameOver?.Invoke(mensagemVitoria);
-        }
-    }
-
-    private void AtualizarTextoEstrelas(int playerID, int total)
+}    private void AtualizarTextoEstrelas(int playerID, int total)
     {
         if (playerID == 1 && textoEstrelasP1 != null)
             textoEstrelasP1.text = $"P1 Estrelas: {total}/{estrelasParaVencer}";

@@ -18,6 +18,7 @@ public class Pickup : MonoBehaviour
 
     private Vector3 startPosition;
     private float timer;
+    private bool _jaColetado = false;
 
     private void Start()
     {
@@ -35,32 +36,40 @@ public class Pickup : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
+        // Se já foi coletado, ignora novos toques
+        if (_jaColetado) return;
+
+        // Procura o controller no próprio objeto colidido ou nos pais diretos
+        ThirdPersonController player = other.GetComponent<ThirdPersonController>();
+        if (player == null)
         {
-            ThirdPersonController player = other.GetComponent<ThirdPersonController>();
-            if (player == null)
+            player = other.GetComponentInParent<ThirdPersonController>();
+        }
+
+        if (player != null)
+        {
+            _jaColetado = true; // Marca como coletado imediatamente
+
+            // Desativa o colisor para evitar qualquer colisão dupla no mesmo frame
+            Collider col = GetComponent<Collider>();
+            if (col != null) col.enabled = false;
+
+            if (tipo == TipoColetavel.Estrela)
             {
-                player = other.GetComponentInParent<ThirdPersonController>();
+                player.ColetarEstrela();
+            }
+            else if (tipo == TipoColetavel.Moeda)
+            {
+                player.ColetarMoeda();
             }
 
-            if (player != null)
+            if (particleEffectPrefab != null)
             {
-                if (tipo == TipoColetavel.Estrela)
-                {
-                    player.ColetarEstrela();
-                }
-                else if (tipo == TipoColetavel.Moeda)
-                {
-                    player.ColetarMoeda();
-                }
-
-                if (particleEffectPrefab != null)
-                {
-                    Instantiate(particleEffectPrefab, transform.position, Quaternion.identity);
-                }
-
-                Destroy(gameObject);
+                Instantiate(particleEffectPrefab, transform.position, Quaternion.identity);
             }
+
+            // Destrói o objeto da cena
+            Destroy(gameObject);
         }
     }
 }

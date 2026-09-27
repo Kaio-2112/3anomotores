@@ -17,10 +17,6 @@ namespace StarterAssets
         [Tooltip("Aumento de velocidade base e de corrida por moeda coletada")]
         public float BonusVelocidadePorMoeda = 0.5f;
 
-        [Header("Tags dos Coletáveis")]
-        public string TagMoeda = "Coin";
-        public string TagEstrela = "Star";
-
         [Header("Player")]
         public float MoveSpeed = 2.0f;
         public float SprintSpeed = 5.335f;
@@ -160,32 +156,18 @@ namespace StarterAssets
 
         // --- MÉTODOS DE COLETA DE ITENS ---
         public void ColetarMoeda()
-        {
-            _moedasColetadas++;
-            MoveSpeed += BonusVelocidadePorMoeda;
-            SprintSpeed += BonusVelocidadePorMoeda;
+{
+    _moedasColetadas++;
+    MoveSpeed += BonusVelocidadePorMoeda;
+    SprintSpeed += BonusVelocidadePorMoeda;
 
-            PlayerOM.OnCoinCountChanged?.Invoke(PlayerID, _moedasColetadas);
-        }
+    PlayerOM.OnCoinCountChanged?.Invoke(PlayerID, _moedasColetadas);
+}
 
         public void ColetarEstrela()
         {
             _estrelasColetadas++;
             PlayerOM.OnStarCountChanged?.Invoke(PlayerID, _estrelasColetadas);
-        }
-
-        private void OnTriggerEnter(Collider other)
-        {
-            if (other.CompareTag(TagMoeda))
-            {
-                Destroy(other.gameObject);
-                ColetarMoeda();
-            }
-            else if (other.CompareTag(TagEstrela))
-            {
-                Destroy(other.gameObject);
-                ColetarEstrela();
-            }
         }
 
         private void VincularCinemachine()
