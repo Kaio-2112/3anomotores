@@ -486,7 +486,7 @@ PrefabInstance:
     - target: {fileID: 3564867232733175372, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: particleEffectPrefab
       value: 
-      objectReference: {fileID: 541547713956109431}
+      objectReference: {fileID: 299151136}
     - target: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: m_Name
       value: Moeda (7)
@@ -496,6 +496,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+--- !u!1 &299151136 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+  m_PrefabInstance: {fileID: 299151135}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &323780670
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -547,7 +552,7 @@ PrefabInstance:
     - target: {fileID: 3564867232733175372, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: particleEffectPrefab
       value: 
-      objectReference: {fileID: 541547713956109431}
+      objectReference: {fileID: 323780671}
     - target: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: m_Name
       value: Moeda (10)
@@ -557,6 +562,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+--- !u!1 &323780671 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+  m_PrefabInstance: {fileID: 323780670}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &355154638 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5744773588333972899, guid: 332df604d1fc7fd46ae4013ce9b4a5d6, type: 3}
@@ -1712,7 +1722,7 @@ PrefabInstance:
     - target: {fileID: 3564867232733175372, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: particleEffectPrefab
       value: 
-      objectReference: {fileID: 541547713956109431}
+      objectReference: {fileID: 1003274917}
     - target: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: m_Name
       value: Moeda (8)
@@ -1722,6 +1732,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+--- !u!1 &1003274917 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+  m_PrefabInstance: {fileID: 1003274916}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1100594564 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7891991899054359580, guid: 332df604d1fc7fd46ae4013ce9b4a5d6, type: 3}
@@ -2257,7 +2272,7 @@ PrefabInstance:
     - target: {fileID: 3564867232733175372, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: particleEffectPrefab
       value: 
-      objectReference: {fileID: 541547713956109431}
+      objectReference: {fileID: 1219736607}
     - target: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: m_Name
       value: Moeda (9)
@@ -2267,6 +2282,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+--- !u!1 &1219736607 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+  m_PrefabInstance: {fileID: 1219736606}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1244696071
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2318,7 +2338,7 @@ PrefabInstance:
     - target: {fileID: 3564867232733175372, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: particleEffectPrefab
       value: 
-      objectReference: {fileID: 541547713956109431}
+      objectReference: {fileID: 1244696072}
     - target: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: m_Name
       value: Moeda (1)
@@ -2328,6 +2348,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+--- !u!1 &1244696072 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+  m_PrefabInstance: {fileID: 1244696071}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1313971860
 GameObject:
   m_ObjectHideFlags: 0
@@ -3071,7 +3096,7 @@ PrefabInstance:
     - target: {fileID: 3564867232733175372, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: particleEffectPrefab
       value: 
-      objectReference: {fileID: 541547713956109431}
+      objectReference: {fileID: 1674714064}
     - target: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: m_Name
       value: Moeda (12)
@@ -3081,6 +3106,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+--- !u!1 &1674714064 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+  m_PrefabInstance: {fileID: 1674714063}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1726906475
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3132,7 +3162,7 @@ PrefabInstance:
     - target: {fileID: 3564867232733175372, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: particleEffectPrefab
       value: 
-      objectReference: {fileID: 541547713956109431}
+      objectReference: {fileID: 1726906476}
     - target: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: m_Name
       value: Moeda (6)
@@ -3142,6 +3172,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+--- !u!1 &1726906476 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+  m_PrefabInstance: {fileID: 1726906475}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1761365224
 GameObject:
   m_ObjectHideFlags: 0
@@ -3305,7 +3340,7 @@ PrefabInstance:
     - target: {fileID: 3564867232733175372, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: particleEffectPrefab
       value: 
-      objectReference: {fileID: 541547713956109431}
+      objectReference: {fileID: 1856825056}
     - target: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: m_Name
       value: Moeda (4)
@@ -3315,6 +3350,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+--- !u!1 &1856825056 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+  m_PrefabInstance: {fileID: 1856825055}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1865662974
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3625,7 +3665,7 @@ PrefabInstance:
     - target: {fileID: 3564867232733175372, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: particleEffectPrefab
       value: 
-      objectReference: {fileID: 541547713956109431}
+      objectReference: {fileID: 1930192551}
     - target: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
       propertyPath: m_Name
       value: Moeda (3)
@@ -3635,6 +3675,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+--- !u!1 &1930192551 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
+  m_PrefabInstance: {fileID: 1930192550}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1987468671
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4040,68 +4085,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7229052102472023614}
   m_LocalEulerAnglesHint: {x: -106.742, y: 90, z: -90}
---- !u!1001 &541547713956109430
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 2028727621498844699, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -2.05556
-      objectReference: {fileID: 0}
-    - target: {fileID: 2028727621498844699, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 5.44
-      objectReference: {fileID: 0}
-    - target: {fileID: 2028727621498844699, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.57
-      objectReference: {fileID: 0}
-    - target: {fileID: 2028727621498844699, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7732873
-      objectReference: {fileID: 0}
-    - target: {fileID: 2028727621498844699, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.6340559
-      objectReference: {fileID: 0}
-    - target: {fileID: 2028727621498844699, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2028727621498844699, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2028727621498844699, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 78.7
-      objectReference: {fileID: 0}
-    - target: {fileID: 2028727621498844699, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2028727621498844699, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
-      propertyPath: m_Name
-      value: Moeda
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
---- !u!1 &541547713956109431 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8491014122937949844, guid: c5d81dfb86b4de64eb2e94bcfd56bebc, type: 3}
-  m_PrefabInstance: {fileID: 541547713956109430}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &543450653404741517
 Transform:
   m_ObjectHideFlags: 0
@@ -5342,7 +5325,6 @@ SceneRoots:
   - {fileID: 1879418787}
   - {fileID: 775356145}
   - {fileID: 30449410}
-  - {fileID: 541547713956109430}
   - {fileID: 1244696071}
   - {fileID: 1856825055}
   - {fileID: 414788234}

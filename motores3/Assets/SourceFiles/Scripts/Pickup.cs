@@ -36,24 +36,38 @@ public class Pickup : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        // Se já foi coletado, ignora novos toques
+        ProcessarColeta(other.gameObject);
+    }
+
+    // Prevenção caso 'Is Trigger' esteja desmarcado na Unity
+    private void OnCollisionEnter(Collision collision)
+    {
+        ProcessarColeta(collision.gameObject);
+    }
+
+    private void ProcessarColeta(GameObject objetoColidido)
+    {
         if (_jaColetado) return;
 
-        // Procura o controller no próprio objeto colidido ou nos pais diretos
-        ThirdPersonController player = other.GetComponent<ThirdPersonController>();
+        ThirdPersonController player = objetoColidido.GetComponent<ThirdPersonController>();
         if (player == null)
         {
-            player = other.GetComponentInParent<ThirdPersonController>();
+            player = objetoColidido.GetComponentInParent<ThirdPersonController>();
         }
 
         if (player != null)
         {
-            _jaColetado = true; // Marca como coletado imediatamente
+            _jaColetado = true;
 
-            // Desativa o colisor para evitar qualquer colisão dupla no mesmo frame
-            Collider col = GetComponent<Collider>();
-            if (col != null) col.enabled = false;
+            // 1. Oculta imediatamente todos os renderizadores para sumir na hora visualmente
+            Renderer[] renderers = GetComponentsInChildren<Renderer>();
+            foreach (Renderer r in renderers) r.enabled = false;
 
+            // 2. Desativa os colisores
+            Collider[] colliders = GetComponentsInChildren<Collider>();
+            foreach (Collider c in colliders) c.enabled = false;
+
+            // 3. Aplica o benefício correto
             if (tipo == TipoColetavel.Estrela)
             {
                 player.ColetarEstrela();
@@ -63,13 +77,14 @@ public class Pickup : MonoBehaviour
                 player.ColetarMoeda();
             }
 
+            // 4. Instancia efeito visual se houver
             if (particleEffectPrefab != null)
             {
                 Instantiate(particleEffectPrefab, transform.position, Quaternion.identity);
             }
 
-            // Destrói o objeto da cena
-            Destroy(gameObject);
+            // 5. Destrói o objeto raiz completo da cena
+            Destroy(transform.root.gameObject);
         }
     }
 }
