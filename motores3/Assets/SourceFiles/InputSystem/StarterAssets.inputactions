@@ -45,6 +45,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "Empurrao",
+                    "type": "Button",
+                    "id": "35fb93b4-4b68-4576-a7c5-c859b0292014",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -135,6 +145,17 @@
                     "action": "Look",
                     "isComposite": false,
                     "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4e4b0ac8-4bf8-421f-86d8-1dec8517ff8b",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Empurrao",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
@@ -176,6 +197,16 @@
                     "name": "Print",
                     "type": "Button",
                     "id": "40374148-fe46-4ae9-b440-d429e4303669",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Empurrao",
+                    "type": "Button",
+                    "id": "6587b566-96dc-4313-84e6-3d87cd691061",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -269,6 +300,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "Print",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c8b6d8b1-5763-4042-a13b-9da4c9c911c2",
+                    "path": "<Keyboard>/period",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Empurrao",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

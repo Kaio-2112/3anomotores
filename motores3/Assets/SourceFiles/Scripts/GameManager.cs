@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using StarterAssets;
@@ -10,12 +11,15 @@ public class GameManager : MonoBehaviour
     public string GameplaySceneName = "Gameplay";
     public string GUISceneName = "GUI";
 
-    [Header("Regras do Jogo (Vitória por Estrelas)")]
-    public int EstrelasParaVencer = 5;
-    public int TotalEstrelasNaFase = 7;
+    [Header("Regras de Rounds (Melhor de 3)")]
+    [Tooltip("Quantidade de rounds necessários para vencer a partida (2 = Melhor de 3)")]
+    public int RoundsParaVencer = 2;
+    [Tooltip("Tempo de espera após a queda antes de iniciar o próximo round")]
+    public float TempoEntreRounds = 1.5f;
 
-    private int _estrelasP1 = 0;
-    private int _estrelasP2 = 0;
+    private int _roundsP1 = 0;
+    private int _roundsP2 = 0;
+    private bool _roundEmTransicao = false;
     private bool _jogoFinalizado = false;
 
     private void Awake()
@@ -30,16 +34,14 @@ public class GameManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    // Inscrição apenas no evento de Estrelas
     private void OnEnable()
     {
-        PlayerOM.OnStarCountChanged += OnStarCollected;
+        PlayerOM.OnPlayerFell += OnRoboCaiu;
     }
 
-    // Desinscrição para evitar vazamento de memória
     private void OnDisable()
     {
-        PlayerOM.OnStarCountChanged -= OnStarCollected;
+        PlayerOM.OnPlayerFell -= OnRoboCaiu;
     }
 
     private void Start()
@@ -50,57 +52,68 @@ public class GameManager : MonoBehaviour
     public void CarregarJogo()
     {
         _jogoFinalizado = false;
-        _estrelasP1 = 0;
-        _estrelasP2 = 0;
+        _roundEmTransicao = false;
+        _roundsP1 = 0;
+        _roundsP2 = 0;
         Time.timeScale = 1f;
 
         SceneManager.LoadScene(GameplaySceneName, LoadSceneMode.Single);
         SceneManager.LoadScene(GUISceneName, LoadSceneMode.Additive);
     }
 
-    // Ouvinte acionado apenas quando uma Estrela é coletada
-    private void OnStarCollected(int playerID, int totalEstrelasJogador)
+    private void OnRoboCaiu(int playerIDQueCaiu)
+    {
+        if (_jogoFinalizado || _roundEmTransicao) return;
+
+        _roundEmTransicao = true;
+
+        // Quem não caiu vence o round
+        if (playerIDQueCaiu == 1)
+            _roundsP2++;
+        else if (playerIDQueCaiu == 2)
+            _roundsP1++;
+
+        PlayerOM.OnRoundScoreChanged?.Invoke(_roundsP1, _roundsP2);
+
+        // Verifica se alguém ganhou 2 rounds (Melhor de 3)
+        if (_roundsP1 >= RoundsParaVencer)
+        {
+            FinalizarPartida("JOGADOR 1 VENCEU A PARTIDA!");
+        }
+        else if (_roundsP2 >= RoundsParaVencer)
+        {
+            FinalizarPartida("JOGADOR 2 VENCEU A PARTIDA!");
+        }
+        else
+        {
+            StartCoroutine(IniciarProximoRound());
+        }
+    }
+
+    private IEnumerator IniciarProximoRound()
+    {
+        yield return new WaitForSeconds(TempoEntreRounds);
+
+        ThirdPersonController[] players = FindObjectsByType<ThirdPersonController>(FindObjectsSortMode.None);
+        foreach (ThirdPersonController player in players)
+        {
+            player.ResetarParaNovoRound();
+        }
+
+        _roundEmTransicao = false;
+    }
+
+    public void FinalizarPartida(string mensagem)
     {
         if (_jogoFinalizado) return;
-
-        if (playerID == 1) _estrelasP1 = totalEstrelasJogador;
-        else if (playerID == 2) _estrelasP2 = totalEstrelasJogador;
-
-        VerificarCondicoesDeVitoria();
-    }
-
-    private void VerificarCondicoesDeVitoria()
-    {
-        // 1. Vitória individual ao atingir a meta de estrelas
-        if (_estrelasP1 >= EstrelasParaVencer)
-        {
-            FinalizarPartida("JOGADOR 1 VENCEU!");
-        }
-        else if (_estrelasP2 >= EstrelasParaVencer)
-        {
-            FinalizarPartida("JOGADOR 2 VENCEU!");
-        }
-        // 2. Vitória se todas as estrelas do mapa forem coletadas
-        else if (_estrelasP1 + _estrelasP2 >= TotalEstrelasNaFase)
-        {
-            if (_estrelasP1 > _estrelasP2) FinalizarPartida("JOGADOR 1 VENCEU!");
-            else if (_estrelasP2 > _estrelasP1) FinalizarPartida("JOGADOR 2 VENCEU!");
-            else FinalizarPartida("EMPATE!");
-        }
-    }
-
-    private void FinalizarPartida(string mensagem)
-    {
         _jogoFinalizado = true;
 
-        // Desativa o controle dos jogadores ao encerrar a partida
         ThirdPersonController[] players = FindObjectsByType<ThirdPersonController>(FindObjectsSortMode.None);
         foreach (ThirdPersonController player in players)
         {
             player.enabled = false;
         }
 
-        // Dispara o evento de fim de jogo para a UI exibir a tela de vitória
         PlayerOM.OnGameOver?.Invoke(mensagem);
     }
 }

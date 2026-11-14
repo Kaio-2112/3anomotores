@@ -17,6 +17,27 @@ namespace StarterAssets
         [Tooltip("Aumento de velocidade base e de corrida por moeda coletada")]
         public float BonusVelocidadePorMoeda = 0.5f;
 
+        [Header("Limite de Queda da Arena")]
+        [Tooltip("Altura Y abaixo da qual o robô é considerado fora da arena")]
+        public float AlturaLimiteQueda = -5.0f;
+
+        [Header("Golpe de Empurrão")]
+        [Tooltip("Nome da Action configurada no Input Action Map")]
+        public string NomeActionEmpurrao = "Empurrao";
+        [Tooltip("Distância máxima para acertar o robô inimigo")]
+        public float AlcanceEmpurrao = 3.5f;
+        [Tooltip("Força horizontal base do empurrão")]
+        public float ForcaBaseEmpurrao = 14.0f;
+        [Tooltip("Força vertical (impulso para cima que forma o arco)")]
+        public float ForcaVerticalEmpurrao = 7.0f;
+        [Tooltip("Bônus de força horizontal ganho por cada moeda coletada")]
+        public float BonusForcaPorMoeda = 1.2f;
+        [Tooltip("Tempo mínimo em segundos entre um empurrão e outro")]
+        public float TempoRecargaEmpurrao = 3.0f;
+        [Tooltip("Quão rápido o robô recupera o controle no ar e no chão após ser empurrado")]
+        public float DesaceleracaoImpactoAr = 1.8f;
+        public float DesaceleracaoImpactoChao = 10.0f;
+
         [Header("Player")]
         public float MoveSpeed = 2.0f;
         public float SprintSpeed = 5.335f;
@@ -65,7 +86,17 @@ namespace StarterAssets
         private float _terminalVelocity = 53.0f;
 
         private int _moedasColetadas = 0;
-        private int _estrelasColetadas = 0;
+
+        // Estado inicial para reset entre rounds
+        private Vector3 _posicaoInicial;
+        private Quaternion _rotacaoInicial;
+        private float _moveSpeedInicial;
+        private float _sprintSpeedInicial;
+        private bool _jaCaiuNesteRound = false;
+
+        // Controle do Empurrão e Impacto Recebido
+        private float _timerRecargaEmpurrao;
+        private Vector3 _impactoHorizontal = Vector3.zero;
 
         private float _jumpTimeoutDelta;
         private float _fallTimeoutDelta;
@@ -78,6 +109,7 @@ namespace StarterAssets
 
 #if ENABLE_INPUT_SYSTEM 
         private PlayerInput _playerInput;
+        private InputAction _empurraoAction;
 #endif
         private Animator _animator;
         private CharacterController _controller;
@@ -100,6 +132,10 @@ namespace StarterAssets
 
         private void Awake()
         {
+#if ENABLE_INPUT_SYSTEM
+            _playerInput = GetComponent<PlayerInput>();
+#endif
+
             if (_mainCamera == null)
             {
                 Camera[] cameras = FindObjectsByType<Camera>(FindObjectsSortMode.None);
@@ -120,15 +156,97 @@ namespace StarterAssets
             }
         }
 
+        private void OnEnable()
+        {
+#if ENABLE_INPUT_SYSTEM
+            RegistrarActionEmpurrao();
+#endif
+        }
+
+        private void OnDisable()
+        {
+#if ENABLE_INPUT_SYSTEM
+            if (_empurraoAction != null)
+            {
+                _empurraoAction.performed -= OnEmpurraoPerformed;
+                _empurraoAction = null;
+            }
+#endif
+        }
+
+#if ENABLE_INPUT_SYSTEM
+        private void RegistrarActionEmpurrao()
+        {
+            if (_playerInput == null)
+                _playerInput = GetComponent<PlayerInput>();
+
+            if (_playerInput == null) return;
+
+            // Impede que o P2 roube o teclado do P1 e pareia o teclado nos dois Action Maps
+            _playerInput.neverAutoSwitchControlSchemes = true;
+            if (Keyboard.current != null && _playerInput.user.valid)
+            {
+                bool jaPareado = false;
+                foreach (var device in _playerInput.user.pairedDevices)
+                {
+                    if (device == Keyboard.current)
+                    {
+                        jaPareado = true;
+                        break;
+                    }
+                }
+
+                if (!jaPareado)
+                {
+                    UnityEngine.InputSystem.Users.InputUser.PerformPairingWithDevice(Keyboard.current, _playerInput.user);
+                }
+            }
+
+            if (_playerInput.currentActionMap != null)
+            {
+                _playerInput.currentActionMap.Enable();
+
+                if (_empurraoAction == null)
+                {
+                    _empurraoAction = _playerInput.currentActionMap.FindAction(NomeActionEmpurrao);
+                    if (_empurraoAction == null)
+                    {
+                        foreach (var action in _playerInput.currentActionMap.actions)
+                        {
+                            if (string.Equals(action.name, NomeActionEmpurrao, System.StringComparison.OrdinalIgnoreCase))
+                            {
+                                _empurraoAction = action;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (_empurraoAction != null)
+                    {
+                        _empurraoAction.performed += OnEmpurraoPerformed;
+                    }
+                }
+            }
+        }
+#endif
         private void Start()
         {
             _cinemachineTargetYaw = transform.eulerAngles.y;
             _hasAnimator = TryGetComponent(out _animator);
             _controller = GetComponent<CharacterController>();
             _input = GetComponent<StarterAssetsInputs>();
-#if ENABLE_INPUT_SYSTEM 
-            _playerInput = GetComponent<PlayerInput>();
+
+#if ENABLE_INPUT_SYSTEM
+            RegistrarActionEmpurrao();
+            if (_empurraoAction == null)
+            {
+                string mapaAtual = (_playerInput != null && _playerInput.currentActionMap != null)
+                    ? _playerInput.currentActionMap.name
+                    : "NENHUM MAPA ATIVO";
+                Debug.LogWarning($"[Input System] Player {PlayerID}: Action '{NomeActionEmpurrao}' não encontrada no mapa '{mapaAtual}'.");
+            }
 #endif
+
             VincularCinemachine();
             AssignAnimationIDs();
 
@@ -140,10 +258,22 @@ namespace StarterAssets
 
             _jumpTimeoutDelta = JumpTimeout;
             _fallTimeoutDelta = FallTimeout;
+
+            // Salva estado inicial do robô para resetar entre rounds
+            _posicaoInicial = transform.position;
+            _rotacaoInicial = transform.rotation;
+            _moveSpeedInicial = MoveSpeed;
+            _sprintSpeedInicial = SprintSpeed;
+
+            // Inicia com a barra de empurrão cheia e pronta para uso
+            _timerRecargaEmpurrao = TempoRecargaEmpurrao;
+            PlayerOM.OnPushCooldownChanged?.Invoke(PlayerID, 1f);
         }
 
         private void Update()
         {
+            VerificarQueda();
+            AtualizarRecargaEmpurrao();
             GroundedCheck();
             JumpAndGravity();
             Move();
@@ -154,20 +284,129 @@ namespace StarterAssets
             CameraRotation();
         }
 
+        // --- SISTEMA DE QUEDA E RESET DE ROUND ---
+        private void VerificarQueda()
+        {
+            if (_jaCaiuNesteRound) return;
+
+            if (transform.position.y < AlturaLimiteQueda)
+            {
+                _jaCaiuNesteRound = true;
+                PlayerOM.OnPlayerFell?.Invoke(PlayerID);
+            }
+        }
+
+        public void ResetarParaNovoRound()
+        {
+            // Desativa o CharacterController temporariamente para permitir o teleporte direto
+            if (_controller != null) _controller.enabled = false;
+            transform.SetPositionAndRotation(_posicaoInicial, _rotacaoInicial);
+            if (_controller != null) _controller.enabled = true;
+
+            // Zera velocidades, rotação alvo, impulsos e estado de queda
+            _speed = 0f;
+            _animationBlend = 0f;
+            _targetRotation = _rotacaoInicial.eulerAngles.y;
+            _verticalVelocity = -2f;
+            _impactoHorizontal = Vector3.zero;
+            _jaCaiuNesteRound = false;
+            IsRespawning = true;
+
+            // Reseta moedas, velocidade bônus e recarga do empurrão
+            _moedasColetadas = 0;
+            MoveSpeed = _moveSpeedInicial;
+            SprintSpeed = _sprintSpeedInicial;
+            _timerRecargaEmpurrao = TempoRecargaEmpurrao;
+
+            PlayerOM.OnCoinCountChanged?.Invoke(PlayerID, 0);
+            PlayerOM.OnPushCooldownChanged?.Invoke(PlayerID, 1f);
+        }
+
+        // --- SISTEMA DE GOLPE / EMPURRÃO ---
+#if ENABLE_INPUT_SYSTEM
+        private void OnEmpurraoPerformed(InputAction.CallbackContext context)
+        {
+            TentarUsarEmpurrao();
+        }
+
+        // Suporte extra caso o PlayerInput esteja configurado como "Send Messages"
+        public void OnEmpurrao(InputValue value)
+        {
+            if (value.isPressed)
+            {
+                TentarUsarEmpurrao();
+            }
+        }
+#endif
+
+        public void TentarUsarEmpurrao()
+        {
+            if (_timerRecargaEmpurrao < TempoRecargaEmpurrao)
+                return;
+
+            // Esvazia a barra e inicia o cooldown
+            _timerRecargaEmpurrao = 0f;
+            PlayerOM.OnPushCooldownChanged?.Invoke(PlayerID, 0f);
+
+            // Procura robôs dentro do alcance
+            Collider[] colisoresProximos = Physics.OverlapSphere(transform.position, AlcanceEmpurrao);
+            foreach (Collider col in colisoresProximos)
+            {
+                ThirdPersonController roboInimigo = col.GetComponentInParent<ThirdPersonController>();
+
+                if (roboInimigo != null && roboInimigo != this && roboInimigo.PlayerID != this.PlayerID)
+                {
+                    float distancia = Vector3.Distance(transform.position, roboInimigo.transform.position);
+
+                    // Quanto mais perto (distancia -> 0), mais próximo de 1.0 (100% da força)
+                    float proximidadeNormalizada = Mathf.Clamp01(1f - (distancia / AlcanceEmpurrao));
+                    float multiplicadorProximidade = Mathf.Lerp(0.35f, 1.0f, proximidadeNormalizada);
+
+                    // Força escala com as moedas coletadas e com a proximidade
+                    float forcaHorizontalFinal = (ForcaBaseEmpurrao + (_moedasColetadas * BonusForcaPorMoeda)) * multiplicadorProximidade;
+                    float forcaVerticalFinal = ForcaVerticalEmpurrao * multiplicadorProximidade;
+
+                    // Direção horizontal para onde o robô atacante está olhando
+                    Vector3 direcaoOlhar = transform.forward;
+                    direcaoOlhar.y = 0f;
+                    direcaoOlhar.Normalize();
+
+                    roboInimigo.ReceberEmpurrao(direcaoOlhar * forcaHorizontalFinal, forcaVerticalFinal);
+                    break;
+                }
+            }
+        }
+
+        public void ReceberEmpurrao(Vector3 impulsoHorizontal, float impulsoVertical)
+        {
+            _impactoHorizontal = impulsoHorizontal;
+            _verticalVelocity = impulsoVertical;
+            Grounded = false;
+
+            if (_hasAnimator)
+            {
+                _animator.SetBool(_animIDFreeFall, true);
+            }
+        }
+
+        private void AtualizarRecargaEmpurrao()
+        {
+            if (_timerRecargaEmpurrao < TempoRecargaEmpurrao)
+            {
+                _timerRecargaEmpurrao += Time.deltaTime;
+                float progresso = Mathf.Clamp01(_timerRecargaEmpurrao / TempoRecargaEmpurrao);
+                PlayerOM.OnPushCooldownChanged?.Invoke(PlayerID, progresso);
+            }
+        }
+
         // --- MÉTODOS DE COLETA DE ITENS ---
         public void ColetarMoeda()
-{
-    _moedasColetadas++;
-    MoveSpeed += BonusVelocidadePorMoeda;
-    SprintSpeed += BonusVelocidadePorMoeda;
-
-    PlayerOM.OnCoinCountChanged?.Invoke(PlayerID, _moedasColetadas);
-}
-
-        public void ColetarEstrela()
         {
-            _estrelasColetadas++;
-            PlayerOM.OnStarCountChanged?.Invoke(PlayerID, _estrelasColetadas);
+            _moedasColetadas++;
+            MoveSpeed += BonusVelocidadePorMoeda;
+            SprintSpeed += BonusVelocidadePorMoeda;
+
+            PlayerOM.OnCoinCountChanged?.Invoke(PlayerID, _moedasColetadas);
         }
 
         private void VincularCinemachine()
@@ -292,7 +531,22 @@ namespace StarterAssets
             }
 
             Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
-            _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) + new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+            Vector3 movimentoProprio = targetDirection.normalized * (_speed * Time.deltaTime);
+            Vector3 movimentoImpacto = _impactoHorizontal * Time.deltaTime;
+            Vector3 movimentoVertical = new Vector3(0.0f, _verticalVelocity * Time.deltaTime, 0.0f);
+
+            _controller.Move(movimentoProprio + movimentoImpacto + movimentoVertical);
+
+            // Desacelera gradualmente a força do empurrão recebido
+            if (_impactoHorizontal.sqrMagnitude > 0.01f)
+            {
+                float taxaDesaceleracao = Grounded ? DesaceleracaoImpactoChao : DesaceleracaoImpactoAr;
+                _impactoHorizontal = Vector3.Lerp(_impactoHorizontal, Vector3.zero, taxaDesaceleracao * Time.deltaTime);
+            }
+            else
+            {
+                _impactoHorizontal = Vector3.zero;
+            }
 
             if (_hasAnimator)
             {
@@ -345,6 +599,10 @@ namespace StarterAssets
             if (Grounded) Gizmos.color = transparentGreen;
             else Gizmos.color = transparentRed;
             Gizmos.DrawSphere(new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z), GroundedRadius);
+
+            // Desenha o raio do empurrão na Scene View
+            Gizmos.color = new Color(0.2f, 0.6f, 1.0f, 0.25f);
+            Gizmos.DrawWireSphere(transform.position, AlcanceEmpurrao);
         }
 
         private void OnFootstep(AnimationEvent animationEvent)

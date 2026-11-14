@@ -1,24 +1,26 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class CoinUIController : MonoBehaviour
 {
-    [Header("Configurações do Jogo")]
-    [SerializeField] private int estrelasParaVencer = 7;
-
-    [Header("Textos das Estrelas (UI Split-Screen)")]
-    [SerializeField] private TextMeshProUGUI textoEstrelasP1;
-    [SerializeField] private TextMeshProUGUI textoEstrelasP2;
+    [Header("Textos de Rounds Vitoriosos")]
+    [SerializeField] private TextMeshProUGUI textoRoundsP1;
+    [SerializeField] private TextMeshProUGUI textoRoundsP2;
 
     [Header("Textos das Moedas (UI Split-Screen)")]
     [SerializeField] private TextMeshProUGUI textoMoedasP1;
     [SerializeField] private TextMeshProUGUI textoMoedasP2;
 
+    [Header("Barras de Recarga do Empurrão")]
+    [SerializeField] private Image barraRecargaP1;
+    [SerializeField] private Image barraRecargaP2;
+    [SerializeField] private Color corBarraCarregando = new Color(1f, 0.55f, 0f, 1f);
+    [SerializeField] private Color corBarraPronta = new Color(0.1f, 0.85f, 0.3f, 1f);
+
     [Header("Painel de Vitória")]
     [SerializeField] private GameObject painelVencedor;
     [SerializeField] private TextMeshProUGUI textoVencedor;
-
-    private bool _jogoFinalizado = false;
 
     private void Start()
     {
@@ -29,53 +31,52 @@ public class CoinUIController : MonoBehaviour
             painelVencedor.SetActive(false);
         }
 
-        AtualizarTextoEstrelas(1, 0);
-        AtualizarTextoEstrelas(2, 0);
+        AtualizarPlacarRounds(0, 0);
         AtualizarTextoMoedas(1, 0);
         AtualizarTextoMoedas(2, 0);
+
+        AtualizarBarraRecarga(1, 1f);
+        AtualizarBarraRecarga(2, 1f);
     }
 
     private void OnEnable()
     {
-        PlayerOM.OnStarCountChanged += OnStarCollected;
         PlayerOM.OnCoinCountChanged += OnCoinCollected;
+        PlayerOM.OnPushCooldownChanged += AtualizarBarraRecarga;
+        PlayerOM.OnRoundScoreChanged += AtualizarPlacarRounds;
         PlayerOM.OnGameOver += ExibirVencedor;
     }
 
     private void OnDisable()
     {
-        PlayerOM.OnStarCountChanged -= OnStarCollected;
         PlayerOM.OnCoinCountChanged -= OnCoinCollected;
+        PlayerOM.OnPushCooldownChanged -= AtualizarBarraRecarga;
+        PlayerOM.OnRoundScoreChanged -= AtualizarPlacarRounds;
         PlayerOM.OnGameOver -= ExibirVencedor;
+    }
+
+    private void AtualizarPlacarRounds(int roundsP1, int roundsP2)
+    {
+        if (textoRoundsP1 != null)
+            textoRoundsP1.text = $"Rounds P1: {roundsP1}/2";
+
+        if (textoRoundsP2 != null)
+            textoRoundsP2.text = $"Rounds P2: {roundsP2}/2";
+    }
+
+    private void AtualizarBarraRecarga(int playerID, float progresso)
+    {
+        Image barraAlvo = (playerID == 1) ? barraRecargaP1 : barraRecargaP2;
+        if (barraAlvo == null) return;
+
+        float valorNormalizado = Mathf.Clamp01(progresso);
+        barraAlvo.fillAmount = valorNormalizado;
+        barraAlvo.color = (valorNormalizado >= 1f) ? corBarraPronta : corBarraCarregando;
     }
 
     private void OnCoinCollected(int playerID, int totalMoedas)
     {
-        // Moedas atualizam apenas a UI
         AtualizarTextoMoedas(playerID, totalMoedas);
-    }
-
-    private void OnStarCollected(int playerID, int totalEstrelas)
-    {
-        if (_jogoFinalizado) return;
-
-        AtualizarTextoEstrelas(playerID, totalEstrelas);
-
-        // Apenas Estrelas checam a condição de vitória
-        if (totalEstrelas >= estrelasParaVencer)
-        {
-            _jogoFinalizado = true;
-            string mensagemVitoria = $"JOGADOR {playerID} É O GRANDE VENCEDOR!";
-            PlayerOM.OnGameOver?.Invoke(mensagemVitoria);
-        }
-    }
-
-    private void AtualizarTextoEstrelas(int playerID, int total)
-    {
-        if (playerID == 1 && textoEstrelasP1 != null)
-            textoEstrelasP1.text = $"P1 Estrelas: {total}/{estrelasParaVencer}";
-        else if (playerID == 2 && textoEstrelasP2 != null)
-            textoEstrelasP2.text = $"P2 Estrelas: {total}/{estrelasParaVencer}";
     }
 
     private void AtualizarTextoMoedas(int playerID, int total)
