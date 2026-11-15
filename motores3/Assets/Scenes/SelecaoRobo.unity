@@ -506,7 +506,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 183, y: 159}
+  m_AnchoredPosition: {x: 297, y: 181}
   m_SizeDelta: {x: -473, y: -326}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &168494064
@@ -529,7 +529,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "SELECIONE \nO LUTADOR - p1"
+  m_text: "SELECIONE \nO LUTADOR - p2"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1246,6 +1246,69 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 732765766}
   m_CullTransparentMesh: 1
+--- !u!1 &757587354
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 757587356}
+  - component: {fileID: 757587355}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &757587355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 757587354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64b996abd69825947b3c33c73d6e0a94, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelecaoRoboController
+  robosDisponiveis:
+  - {fileID: 11400000, guid: d5f5b3c3b0ab2cd4aa7365a66c92bbd0, type: 2}
+  - {fileID: 11400000, guid: 61d45161f047f8f429fabb12e2ef7b93, type: 2}
+  - {fileID: 11400000, guid: 8a2c15e3602ebbd4b81a0c18a4ba9c82, type: 2}
+  - {fileID: 11400000, guid: aac80496e9011424daf0431558cbb501, type: 2}
+  - {fileID: 11400000, guid: 93ee3e4f37b0eba4e81ca1b96dace214, type: 2}
+  textoInfoP1: {fileID: 65558933}
+  botaoAnteriorP1: {fileID: 395462688}
+  botaoProximoP1: {fileID: 1776673137}
+  botaoConfirmarP1: {fileID: 317591641}
+  textoBotaoConfirmarP1: {fileID: 1747887457}
+  textoInfoP2: {fileID: 104805364}
+  botaoAnteriorP2: {fileID: 770370081}
+  botaoProximoP2: {fileID: 1081560747}
+  botaoConfirmarP2: {fileID: 677307620}
+  textoBotaoConfirmarP2: {fileID: 1861656268}
+  modeloPreviewP1: {fileID: 0}
+  modeloPreviewP2: {fileID: 0}
+  velocidadeRotacaoPreview: 35
+--- !u!4 &757587356
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 757587354}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 360.27222, y: 215.92798, z: -0.00002}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &770370079
 GameObject:
   m_ObjectHideFlags: 0
@@ -1931,7 +1994,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Anterior
+  m_text: 'Confirmar
+
+'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2045,7 +2110,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -219, y: 159}
+  m_AnchoredPosition: {x: -289, y: 189}
   m_SizeDelta: {x: -473, y: -326}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1753597522
@@ -2453,7 +2518,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Anterior
+  m_text: Confimar
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2633,3 +2698,4 @@ SceneRoots:
   - {fileID: 1767706252}
   - {fileID: 1049596080}
   - {fileID: 117291419}
+  - {fileID: 757587356}

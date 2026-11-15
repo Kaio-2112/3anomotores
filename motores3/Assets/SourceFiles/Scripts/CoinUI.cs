@@ -93,7 +93,6 @@ public class CoinUIController : MonoBehaviour
         {
             textoVencedor.text = mensagem;
             painelVencedor.SetActive(true);
-            Time.timeScale = 0f;
         }
     }
 }

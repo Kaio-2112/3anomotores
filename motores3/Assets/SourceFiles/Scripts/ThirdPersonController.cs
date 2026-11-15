@@ -17,6 +17,10 @@ namespace StarterAssets
         [Tooltip("Aumento de velocidade base e de corrida por moeda coletada")]
         public float BonusVelocidadePorMoeda = 0.5f;
 
+        [Header("Dados do Robô (ScriptableObject)")]
+        [Tooltip("Asset RoboData padrão (sobrescrito pela escolha feita na tela de seleção)")]
+        public RoboData DadosRobo;
+
         [Header("Limite de Queda da Arena")]
         [Tooltip("Altura Y abaixo da qual o robô é considerado fora da arena")]
         public float AlturaLimiteQueda = -5.0f;
@@ -229,6 +233,7 @@ namespace StarterAssets
             }
         }
 #endif
+
         private void Start()
         {
             _cinemachineTargetYaw = transform.eulerAngles.y;
@@ -259,7 +264,24 @@ namespace StarterAssets
             _jumpTimeoutDelta = JumpTimeout;
             _fallTimeoutDelta = FallTimeout;
 
-            // Salva estado inicial do robô para resetar entre rounds
+            // Busca o RoboData selecionado no GameManager (ou usa o padrão do Inspector)
+            bool usarCorSecundaria = false;
+            if (GameManager.Instance != null)
+            {
+                if (PlayerID == 1 && GameManager.Instance.RoboSelecionadoP1 != null)
+                {
+                    DadosRobo = GameManager.Instance.RoboSelecionadoP1;
+                }
+                else if (PlayerID == 2 && GameManager.Instance.RoboSelecionadoP2 != null)
+                {
+                    DadosRobo = GameManager.Instance.RoboSelecionadoP2;
+                    usarCorSecundaria = GameManager.Instance.P2UsaCorSecundaria;
+                }
+            }
+
+            AplicarDadosRobo(DadosRobo, usarCorSecundaria);
+
+            // Salva estado inicial do robô (já com os atributos do RoboData) para resetar entre rounds
             _posicaoInicial = transform.position;
             _rotacaoInicial = transform.rotation;
             _moveSpeedInicial = MoveSpeed;
@@ -282,6 +304,32 @@ namespace StarterAssets
         private void LateUpdate()
         {
             CameraRotation();
+        }
+
+        // --- APLICAÇÃO DO SCRIPTABLEOBJECT ROBODATA ---
+        public void AplicarDadosRobo(RoboData dados, bool usarCorSecundaria)
+        {
+            if (dados == null) return;
+
+            transform.localScale = Vector3.one * dados.tamanho;
+            MoveSpeed = dados.velocidadeInicial;
+            SprintSpeed = dados.velocidadeCorrida;
+            ForcaBaseEmpurrao = dados.forcaEmpurrao;
+            ForcaVerticalEmpurrao = dados.forcaVertical;
+            TempoRecargaEmpurrao = dados.tempoRecarga;
+
+            Color corAplicada = usarCorSecundaria ? dados.corSecundaria : dados.corPrimaria;
+            Renderer[] renderers = GetComponentsInChildren<Renderer>();
+            foreach (Renderer r in renderers)
+            {
+                foreach (Material mat in r.materials)
+                {
+                    if (mat.HasProperty("_BaseColor"))
+                        mat.SetColor("_BaseColor", corAplicada);
+                    if (mat.HasProperty("_Color"))
+                        mat.color = corAplicada;
+                }
+            }
         }
 
         // --- SISTEMA DE QUEDA E RESET DE ROUND ---
