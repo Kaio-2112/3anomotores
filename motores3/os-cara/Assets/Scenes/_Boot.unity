@@ -193,9 +193,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f71e49ca1166f514781c8079702415aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TiroPoolManager
-  TiroPrefab: {fileID: 3100559402238345089, guid: bbbf169795c54e74683e43dcfaa0914a, type: 3}
-  defaultCapacity: 30
-  maxSize: 200
+  projectilePrefab: {fileID: 4811328276550541752, guid: bbbf169795c54e74683e43dcfaa0914a, type: 3}
+  initialCapacity: 25
+  maxPoolSize: 150
 --- !u!4 &1340765373
 Transform:
   m_ObjectHideFlags: 0

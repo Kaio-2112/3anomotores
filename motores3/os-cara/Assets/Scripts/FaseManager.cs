@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
 using TMPro;
 
 public class FaseManager : MonoBehaviour
@@ -17,6 +18,7 @@ public class FaseManager : MonoBehaviour
     public string nomeProximaFase = "Fase2";
     public Transform pontoInicialPlayer;
     public Transform playerTransform;
+    public float alturaMorteY = -10f;
 
     [Header("UI da Fase")]
     public GameObject painelVitoriaFase;
@@ -32,6 +34,7 @@ public class FaseManager : MonoBehaviour
     private List<string> _idsMoedasNoMomentoDoCheckpoint = new List<string>();
 
     private bool _faseConcluida = false;
+    private bool _morrendo = false;
 
     private void Awake()
     {
@@ -41,6 +44,8 @@ public class FaseManager : MonoBehaviour
 
     private void Start()
     {
+        _morrendo = false;
+
         if (painelVitoriaFase != null)
             painelVitoriaFase.SetActive(false);
 
@@ -69,18 +74,25 @@ public class FaseManager : MonoBehaviour
 
     private void Update()
     {
-        if (_faseConcluida && Input.anyKeyDown)
+        if (_faseConcluida && Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
         {
             Time.timeScale = 1f;
             _carregandoSave = false;
             SceneManager.LoadScene(nomeProximaFase);
+            return;
+        }
+
+        if (!_faseConcluida && !_morrendo && playerTransform != null && playerTransform.position.y < alturaMorteY)
+        {
+            _morrendo = true;
+            MorrerERecarregarCheckpoint();
         }
     }
 
     private void CalcularTotalPontosDaFase()
     {
         _totalPontosPossiveisNaFase = 0;
-        MoedaAlvo[] todasMoedas = FindObjectsByType<MoedaAlvo>();
+        MoedaAlvo[] todasMoedas = FindObjectsByType<MoedaAlvo>(FindObjectsSortMode.None);
         foreach (MoedaAlvo m in todasMoedas)
             _totalPontosPossiveisNaFase += (m.tipo == MoedaAlvo.TipoMoeda.Pequena) ? 1 : 3;
     }
@@ -128,7 +140,7 @@ public class FaseManager : MonoBehaviour
         }
     }
 
-   public void SalvarNoSlotManual()
+    public void SalvarNoSlotManual()
     {
         if (SaveSystem.Instance == null) return;
 
@@ -198,7 +210,7 @@ public class FaseManager : MonoBehaviour
         _moedasAtuais = data.moedasSalvas;
         _idsMoedasColetadasAtuais = new List<string>(data.moedasColetadasIDs);
 
-        MoedaAlvo[] todasMoedas = FindObjectsByType<MoedaAlvo>();
+        MoedaAlvo[] todasMoedas = FindObjectsByType<MoedaAlvo>(FindObjectsSortMode.None);
         foreach (MoedaAlvo m in todasMoedas)
         {
             if (_idsMoedasColetadasAtuais.Contains(m.idUnicoMoeda))

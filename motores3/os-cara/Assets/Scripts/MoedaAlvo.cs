@@ -9,15 +9,15 @@ public class MoedaAlvo : MonoBehaviour
 
     [Header("Configuração")]
     public TipoMoeda tipo = TipoMoeda.Pequena;
-    public float velocidadeRotacao = 90f;
+    public float velocidadeRotacao = 130f;
 
-    [Header("Escalas Proporcionais (Cilindro Achatado)")]
-    public Vector3 escalaPequena = new Vector3(1f, 0.3f, 1f);
-    public Vector3 escalaGrande = new Vector3(1.6f, 0.48f, 1.6f);
+    [Header("Escalas Proporcionais (Cubo/Quadrado)")]
+    public Vector3 escalaPequena = new Vector3(1f, 1f, 1f);
+    public Vector3 escalaGrande = new Vector3(2f, 2f, 2f);
 
-    [Header("Materiais (Cores)")]
-    public Material materialPequena;
-    public Material materialGrande;
+    [Header("Cores")]
+    public Color corPequena = Color.white;
+    public Color corGrande = Color.black;
 
     private int _tirosRestantes;
     private int _valorPontos;
@@ -37,37 +37,40 @@ public class MoedaAlvo : MonoBehaviour
 
     private void AplicarConfiguracaoTipo()
     {
-        Material matEscolhido;
+        Color corEscolhida;
 
         if (tipo == TipoMoeda.Pequena)
         {
             _tirosRestantes = 5;
             _valorPontos = 1;
             transform.localScale = escalaPequena;
-            matEscolhido = materialPequena;
+            corEscolhida = corPequena;
         }
         else
         {
             _tirosRestantes = 10;
             _valorPontos = 3;
             transform.localScale = escalaGrande;
-            matEscolhido = materialGrande;
+            corEscolhida = corGrande;
         }
 
-        if (matEscolhido != null)
+        Renderer[] renderers = GetComponentsInChildren<Renderer>();
+        MaterialPropertyBlock propBlock = new MaterialPropertyBlock();
+
+        foreach (Renderer rend in renderers)
         {
-            Renderer[] renderers = GetComponentsInChildren<Renderer>();
-            foreach (Renderer rend in renderers)
-            {
-                if (rend is ParticleSystemRenderer) continue;
-                rend.sharedMaterial = matEscolhido;
-            }
+            if (rend is ParticleSystemRenderer) continue;
+
+            rend.GetPropertyBlock(propBlock);
+            propBlock.SetColor("_BaseColor", corEscolhida); // URP / HDRP
+            propBlock.SetColor("_Color", corEscolhida);     // Built-in Render Pipeline
+            rend.SetPropertyBlock(propBlock);
         }
     }
 
     private void Update()
     {
-        transform.Rotate(Vector3.up, velocidadeRotacao * Time.deltaTime, Space.Self);
+        transform.Rotate(Vector3.up, velocidadeRotacao * Time.deltaTime, Space.World);
     }
 
     public void ReceberTiro()

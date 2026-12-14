@@ -4,9 +4,9 @@ using UnityEngine.UI;
 
 public class MenuInicialController : MonoBehaviour
 {
-    public Button botaoContinuar; // Fica acima de Novo Jogo (só aparece se Slot 0 existir)
-    public Button botaoCarregar;  // Slot 1
-    public string nomePrimeiraFase = "Fase1";
+    public Button botaoContinuar; 
+    public Button botaoCarregar;  
+    public string nomePrimeiraFase = "Fase01";
 
     private void Start()
     {

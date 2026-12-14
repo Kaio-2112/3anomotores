@@ -1,59 +1,61 @@
-using System;
 using UnityEngine;
 using UnityEngine.Pool;
 
-public class TiroPoolManager : MonoBehaviour
+public class ProjectilePoolManager : MonoBehaviour
 {
-    public static TiroPoolManager Instance;
+    public static ProjectilePoolManager Instance { get; private set; }
 
-    [NonSerialized] public ObjectPool<TiroController> TiroPool;
-    public GameObject TiroPrefab;
+    [Header("Pool Settings")]
+    [SerializeField] private ProjectileBehavior projectilePrefab;
+    [SerializeField] private int initialCapacity = 25;
+    [SerializeField] private int maxPoolSize = 150;
 
-    public int defaultCapacity = 30;
-    public int maxSize = 200;
+    private ObjectPool<ProjectileBehavior> _pool;
 
     private void Awake()
     {
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
+        if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
 
-        TiroPool = new ObjectPool<TiroController>(
-            CreateTiro,
-            GetTiro,
-            ReleaseTiro,
-            DestroyTiro,
-            true,
-            defaultCapacity,
-            maxSize
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+
+        _pool = new ObjectPool<ProjectileBehavior>(
+            createFunc: SpawnNewProjectile,
+            actionOnGet: OnTakeFromPool,
+            actionOnRelease: OnReturnedToPool,
+            actionOnDestroy: OnDestroyPoolObject,
+            collectionCheck: true,
+            defaultCapacity: initialCapacity,
+            maxSize: maxPoolSize
         );
     }
 
-    private TiroController CreateTiro()
+    public ProjectileBehavior AcquireProjectile() => _pool.Get();
+
+    public void RecycleProjectile(ProjectileBehavior projectile) => _pool.Release(projectile);
+
+    private ProjectileBehavior SpawnNewProjectile()
     {
-        GameObject tiro = Instantiate(TiroPrefab, transform);
-        return tiro.GetComponent<TiroController>();
+        return Instantiate(projectilePrefab, transform);
     }
 
-    public void GetTiro(TiroController tiro)
+    private void OnTakeFromPool(ProjectileBehavior projectile)
     {
-        tiro.gameObject.SetActive(true);
+        projectile.gameObject.SetActive(true);
     }
 
-    public void ReleaseTiro(TiroController tiro)
+    private void OnReturnedToPool(ProjectileBehavior projectile)
     {
-        tiro.gameObject.SetActive(false);
+        projectile.gameObject.SetActive(false);
     }
 
-    public void DestroyTiro(TiroController tiro)
+    private void OnDestroyPoolObject(ProjectileBehavior projectile)
     {
-        Destroy(tiro.gameObject);
+        if (projectile != null)
+            Destroy(projectile.gameObject);
     }
 }
