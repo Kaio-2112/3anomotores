@@ -7,48 +7,59 @@ using UnityEngine;
 
 public class SaveSystem : MonoBehaviour
 {
-    public static SaveSystem Instance;
+    public static SaveSystem Instance { get; private set; }
+
+    [Header("Configuração de Armazenamento")]
+    [Tooltip("Prefixo dos arquivos gravados localmente no dispositivo.")]
+    [SerializeField] private string filePrefix = "game_progress_slot_";
+
+    [Space(8)]
+    [Header("Slots de Progresso (0 = Automático | 1 = Manual)")]
+    [SerializeField] private List<SaveData> saveDatas = new List<SaveData>();
 
     private string dataPath;
-    [SerializeField] private List<SaveData> saveDatas;
 
     private void Awake()
     {
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-
-            saveDatas = new List<SaveData>
-            {
-                new SaveData(), // Slot 0 (Autosave)
-                new SaveData()  // Slot 1 (Save Manual)
-            };
-
-            dataPath = Path.Combine(Application.persistentDataPath, "save_slot_");
-        }
-        else
+        if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
+            return;
         }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+
+        InicializarSlots();
+        dataPath = Path.Combine(Application.persistentDataPath, filePrefix);
     }
+
+    private void InicializarSlots()
+    {
+        if (saveDatas == null)
+            saveDatas = new List<SaveData>();
+
+        while (saveDatas.Count < 2)
+            saveDatas.Add(new SaveData());
+    }
+
+    private string ObterCaminhoSlot(int slot) => $"{dataPath}{slot}.dat";
 
     public SaveData GetSlotData(int slot) => saveDatas[slot];
 
-    public bool ExisteSaveNoSlot(int slot) => File.Exists(dataPath + slot);
+    public bool ExisteSaveNoSlot(int slot) => File.Exists(ObterCaminhoSlot(slot));
 
     public void SalvarProgresso(int slot, string nomeFase, bool temCheckpoint, Vector3 posCheckpoint, int moedasNoCheckpoint, List<string> idsMoedasAteCheckpoint)
     {
-        SaveData data = saveDatas[slot];
-        data.nomeFase = nomeFase;
-        data.checkpointAtivado = temCheckpoint;
-        data.checkpointPos = posCheckpoint;
-        data.moedasSalvas = moedasNoCheckpoint;
-        data.moedasColetadasIDs = new List<string>(idsMoedasAteCheckpoint);
+        SaveData alvo = saveDatas[slot];
+        alvo.nomeFase = nomeFase;
+        alvo.checkpointAtivado = temCheckpoint;
+        alvo.checkpointPos = posCheckpoint;
+        alvo.moedasSalvas = moedasNoCheckpoint;
+        alvo.moedasColetadasIDs = new List<string>(idsMoedasAteCheckpoint);
 
         SaveDataInFile(slot);
 
-        // Salvar no Slot 1 replica automaticamente no Slot 0
         if (slot == 1)
         {
             CopiarSlot(1, 0);
@@ -63,17 +74,20 @@ public class SaveSystem : MonoBehaviour
 
     public void SaveDataInFile(int slot = 0)
     {
-        File.WriteAllText(dataPath + slot, Encryptor.Encrypt(saveDatas[slot].ToJson()));
+        string jsonPlano = saveDatas[slot].ToJson();
+        string conteudoCifrado = Encryptor.Encrypt(jsonPlano);
+        File.WriteAllText(ObterCaminhoSlot(slot), conteudoCifrado);
     }
 
     public bool LoadDataInFile(int slot = 0)
     {
-        if (!File.Exists(dataPath + slot)) return false;
+        string caminho = ObterCaminhoSlot(slot);
+        if (!File.Exists(caminho)) return false;
 
-        string decrypted = Encryptor.Decrypted(File.ReadAllText(dataPath + slot));
-        saveDatas[slot].FromJson(decrypted);
+        string conteudoCifrado = File.ReadAllText(caminho);
+        string jsonDecifrado = Encryptor.Decrypted(conteudoCifrado);
+        saveDatas[slot].FromJson(jsonDecifrado);
 
-        // Carregar o Slot 1 replica automaticamente no Slot 0
         if (slot == 1)
         {
             CopiarSlot(1, 0);
@@ -86,9 +100,13 @@ public class SaveSystem : MonoBehaviour
     [Serializable]
     public class SaveData
     {
-        public string nomeFase = "Fase1";
+        [Header("Estado da Fase")]
+        public string nomeFase = "Fase01";
         public bool checkpointAtivado = false;
         public Vector3 checkpointPos = Vector3.zero;
+
+        [Space(6)]
+        [Header("Progresso de Coletáveis")]
         public int moedasSalvas = 0;
         public List<string> moedasColetadasIDs = new List<string>();
 
@@ -96,45 +114,49 @@ public class SaveSystem : MonoBehaviour
         public void FromJson(string json) => JsonUtility.FromJsonOverwrite(json, this);
     }
 
-    private class Encryptor
+    private static class Encryptor
     {
-        public static string IV = "1a1a1a1a1a1a1a1a";
-        public static string Key = "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a13";
+        private static readonly byte[] IvBytes = Encoding.UTF8.GetBytes("9f8e7d6c5b4a3210");
+        private static readonly byte[] KeyBytes = Encoding.UTF8.GetBytes("k9m2p5v8y/B?E(H+MbQeThWmZq4t7w!z");
 
         public static string Encrypt(string decrypted)
         {
-            byte[] textbytes = Encoding.UTF8.GetBytes(decrypted);
-            using (AesCryptoServiceProvider endec = new AesCryptoServiceProvider())
+            byte[] rawBytes = Encoding.UTF8.GetBytes(decrypted);
+
+            using (Aes aes = Aes.Create())
             {
-                endec.BlockSize = 128;
-                endec.KeySize = 256;
-                endec.IV = Encoding.UTF8.GetBytes(IV);
-                endec.Key = Encoding.UTF8.GetBytes(Key);
-                endec.Padding = PaddingMode.PKCS7;
-                endec.Mode = CipherMode.CBC;
-                using (ICryptoTransform icrypt = endec.CreateEncryptor(endec.Key, endec.IV))
+                aes.BlockSize = 128;
+                aes.KeySize = 256;
+                aes.Mode = CipherMode.CBC;
+                aes.Padding = PaddingMode.PKCS7;
+                aes.IV = IvBytes;
+                aes.Key = KeyBytes;
+
+                using (ICryptoTransform transform = aes.CreateEncryptor())
                 {
-                    byte[] enc = icrypt.TransformFinalBlock(textbytes, 0, textbytes.Length);
-                    return Convert.ToBase64String(enc);
+                    byte[] encryptedBytes = transform.TransformFinalBlock(rawBytes, 0, rawBytes.Length);
+                    return Convert.ToBase64String(encryptedBytes);
                 }
             }
         }
 
         public static string Decrypted(string encrypted)
         {
-            byte[] textbytes = Convert.FromBase64String(encrypted);
-            using (AesCryptoServiceProvider endec = new AesCryptoServiceProvider())
+            byte[] encryptedBytes = Convert.FromBase64String(encrypted);
+
+            using (Aes aes = Aes.Create())
             {
-                endec.BlockSize = 128;
-                endec.KeySize = 256;
-                endec.IV = Encoding.UTF8.GetBytes(IV);
-                endec.Key = Encoding.UTF8.GetBytes(Key);
-                endec.Padding = PaddingMode.PKCS7;
-                endec.Mode = CipherMode.CBC;
-                using (ICryptoTransform icrypt = endec.CreateDecryptor(endec.Key, endec.IV))
+                aes.BlockSize = 128;
+                aes.KeySize = 256;
+                aes.Mode = CipherMode.CBC;
+                aes.Padding = PaddingMode.PKCS7;
+                aes.IV = IvBytes;
+                aes.Key = KeyBytes;
+
+                using (ICryptoTransform transform = aes.CreateDecryptor())
                 {
-                    byte[] enc = icrypt.TransformFinalBlock(textbytes, 0, textbytes.Length);
-                    return Encoding.UTF8.GetString(enc);
+                    byte[] decryptedBytes = transform.TransformFinalBlock(encryptedBytes, 0, encryptedBytes.Length);
+                    return Encoding.UTF8.GetString(decryptedBytes);
                 }
             }
         }
